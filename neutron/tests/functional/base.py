@@ -267,6 +267,13 @@ class TestOVNFunctionalBase(testlib_api.MySQLTestCaseMixin,
         mock.patch(
             'neutron.plugins.ml2.drivers.ovn.mech_driver.ovsdb.'
             'maintenance.HashRingHealthCheckPeriodics').start()
+        # The Southbound synchronizer always runs, regardless of the
+        # configured sync mode. Functional tests invoke the synchronization
+        # routines explicitly, so avoid starting an unrelated background
+        # thread that could still access cfg.CONF during test cleanup.
+        mock.patch(
+            'neutron.plugins.ml2.drivers.ovn.mech_driver.ovsdb.'
+            'ovn_db_sync.OvnSbSynchronizer.do_sync').start()
         self._start_idls()
         self._start_ovn_northd()
         self.addCleanup(self._reset_agent_cache_singleton)
